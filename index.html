@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room Bidding – 3BHK Apartment</title>
+  <style>
+    /* ===== CSS Custom Properties ===== */
+    :root {
+      --clr-bg: #f0f2f5;
+      --clr-surface: #ffffff;
+      --clr-primary: #4f46e5;
+      --clr-primary-light: #e0e7ff;
+      --clr-accent: #10b981;
+      --clr-accent-light: #d1fae5;
+      --clr-danger: #ef4444;
+      --clr-danger-light: #fee2e2;
+      --clr-warning: #f59e0b;
+      --clr-warning-light: #fef3c7;
+      --clr-text: #1e293b;
+      --clr-text-muted: #64748b;
+      --clr-border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: .25s ease;
+    }
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      background: linear-gradient(135deg, var(--clr-primary), #7c3aed);
+      color: #fff;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
+    .header .subtitle {
+      font-size: .95rem;
+      opacity: .85;
+      margin-top: .25rem;
+    }
+    .header .rent-badge {
+      display: inline-block;
+      background: rgba(255,255,255,.2);
+      backdrop-filter: blur(4px);
+      padding: .3rem .9rem;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-top: .5rem;
+      font-size: 1rem;
+    }
+
+    /* ===== Container ===== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    /* ===== Section Titles ===== */
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .section-title .icon { font-size: 1.3rem; }
+
+    /* ===== Room Cards Grid ===== */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .room-card {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+      transition: box-shadow var(--transition), transform var(--transition);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .room-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .room-card.winner {
+      border-color: var(--clr-accent);
+      background: linear-gradient(to bottom, var(--clr-accent-light), var(--clr-surface));
+    }
+    .room-card .winner-badge {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--clr-accent);
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 700;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .room-card.winner .winner-badge { display: inline-block; }
+
+    .room-card .room-icon { font-size: 2rem; margin-bottom: .5rem; }
+    .room-card .room-name { font-size: 1.1rem; font-weight: 700; margin-bottom: .4rem; }
+    .room-card .room-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-bottom: .9rem;
+    }
+    .room-card .feature-tag {
+      background: var(--clr-primary-light);
+      color: var(--clr-primary);
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .2rem .55rem;
+      border-radius: 20px;
+    }
+    .room-card .bid-info { margin-top: auto; }
+    .room-card .bid-label {
+      font-size: .78rem;
+      color: var(--clr-text-muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-weight: 600;
+    }
+    .room-card .bid-amount {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--clr-primary);
+      line-height: 1.2;
+    }
+    .room-card.winner .bid-amount { color: var(--clr-accent); }
+    .room-card .bid-bidder {
+      font-size: .9rem;
+      font-weight: 600;
+      margin-top: .15rem;
+    }
+    .room-card .no-bids {
+      color: var(--clr-text-muted);
+      font-style: italic;
+      font-size: .9rem;
+    }
+
+    /* ===== Quick Raise Buttons ===== */
+    .quick-raise {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-top: .7rem;
+    }
+    .quick-raise .qr-label {
+      width: 100%;
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--clr-text-muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: .1rem;
+    }
+    .quick-raise-btn {
+      padding: .3rem .6rem;
+      border: 2px solid var(--clr-primary);
+      border-radius: 20px;
+      background: var(--clr-primary-light);
+      color: var(--clr-primary);
+      font-size: .75rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), transform .12s;
+      white-space: nowrap;
+    }
+    .quick-raise-btn:hover {
+      background: var(--clr-primary);
+      color: #fff;
+    }
+    .quick-raise-btn:active { transform: scale(.93); }
+    .quick-raise-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    /* ===== Bid Form ===== */
+    .bid-form-wrapper {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .bid-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: .75rem;
+      align-items: end;
+    }
+    .form-group label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--clr-text-muted);
+      margin-bottom: .35rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      padding: .65rem .8rem;
+      border: 2px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      font-size: .95rem;
+      font-family: inherit;
+      background: var(--clr-surface);
+      color: var(--clr-text);
+      transition: border-color var(--transition);
+      outline: none;
+    }
+    .form-group select:focus,
+    .form-group input:focus {
+      border-color: var(--clr-primary);
+    }
+    .form-group input::placeholder { color: var(--clr-text-muted); opacity: .6; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      padding: .65rem 1.4rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: .95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background var(--transition), transform .15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary {
+      background: var(--clr-primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-danger {
+      background: var(--clr-danger);
+      color: #fff;
+    }
+    .btn-danger:hover { background: #dc2626; }
+
+    .form-error {
+      grid-column: 1 / -1;
+      background: var(--clr-danger-light);
+      color: var(--clr-danger);
+      font-size: .85rem;
+      font-weight: 600;
+      padding: .5rem .8rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .form-error.show { display: block; }
+
+    .form-success {
+      grid-column: 1 / -1;
+      background: var(--clr-accent-light);
+      color: #065f46;
+      font-size: .85rem;
+      font-weight: 600;
+      padding: .5rem .8rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .form-success.show { display: block; }
+
+    /* ===== Toggle Row ===== */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--clr-text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--clr-primary);
+      cursor: pointer;
+    }
+
+    /* ===== Summary Section ===== */
+    .summary-wrapper {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .summary-item {
+      background: var(--clr-bg);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      text-align: center;
+    }
+    .summary-item .s-room {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--clr-text-muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .summary-item .s-winner {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: .25rem;
+    }
+    .summary-item .s-amount {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--clr-accent);
+      margin-top: .15rem;
+    }
+    .summary-item .s-none {
+      color: var(--clr-text-muted);
+      font-style: italic;
+      font-size: .9rem;
+      margin-top: .25rem;
+    }
+
+    .summary-total {
+      text-align: center;
+      padding: .75rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .summary-total.match {
+      background: var(--clr-accent-light);
+      color: #065f46;
+    }
+    .summary-total.mismatch {
+      background: var(--clr-warning-light);
+      color: #92400e;
+    }
+    .summary-total.empty {
+      background: var(--clr-bg);
+      color: var(--clr-text-muted);
+    }
+
+    /* ===== Bid History ===== */
+    .history-wrapper {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .history-table th {
+      text-align: left;
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--clr-text-muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: .5rem .6rem;
+      border-bottom: 2px solid var(--clr-border);
+    }
+    .history-table td {
+      padding: .6rem;
+      border-bottom: 1px solid var(--clr-border);
+      font-size: .9rem;
+    }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table .amount-col { font-weight: 700; color: var(--clr-primary); }
+    .history-table .highest-row { background: var(--clr-accent-light); }
+    .history-empty {
+      text-align: center;
+      color: var(--clr-text-muted);
+      font-style: italic;
+      padding: 2rem 0;
+    }
+
+    /* ===== Leaderboard ===== */
+    .leaderboard-wrapper {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .leaderboard-list { list-style: none; }
+    .leaderboard-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .6rem .4rem;
+      border-bottom: 1px solid var(--clr-border);
+      font-size: .92rem;
+    }
+    .leaderboard-list li:last-child { border-bottom: none; }
+    .lb-name { font-weight: 700; }
+    .lb-total { font-weight: 700; color: var(--clr-primary); }
+    .lb-rooms { font-size: .8rem; color: var(--clr-text-muted); }
+
+    /* ===== Footer ===== */
+    .footer {
+      text-align: center;
+      color: var(--clr-text-muted);
+      font-size: .8rem;
+      padding: 1rem;
+    }
+
+    /* ===== Toast notification ===== */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--clr-text);
+      color: #fff;
+      padding: .7rem 1.4rem;
+      border-radius: 30px;
+      font-size: .9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      opacity: 0;
+      transition: transform .35s ease, opacity .35s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .rooms-grid { grid-template-columns: 1fr; }
+      .bid-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .bid-form .btn-primary {
+        grid-column: 1 / -1;
+      }
+      .summary-grid { grid-template-columns: 1fr; }
+      .header h1 { font-size: 1.25rem; }
+    }
+    @media (max-width: 480px) {
+      .bid-form {
+        grid-template-columns: 1fr;
+      }
+      .controls-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Header ===== -->
+  <header class="header">
+    <h1>🏠 3BHK Room Bidding</h1>
+    <div class="subtitle">Sagar · Varchus · Abhinav</div>
+    <div class="rent-badge">Total Rent: ₹47,000 / month</div>
+  </header>
+
+  <!-- ===== Main Content ===== -->
+  <div class="container">
+
+    <!-- Room Cards -->
+    <div class="section-title"><span class="icon">🏘️</span> Rooms</div>
+    <div class="rooms-grid" id="roomsGrid">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Bid Form -->
+    <div class="bid-form-wrapper">
+      <div class="section-title"><span class="icon">💰</span> Place a Bid</div>
+      <form class="bid-form" id="bidForm" autocomplete="off">
+        <div class="form-group">
+          <label for="bidName">Roommate</label>
+          <select id="bidName" required>
+            <option value="">Select person</option>
+            <option value="Sagar">Sagar</option>
+            <option value="Varchus">Varchus</option>
+            <option value="Abhinav">Abhinav</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bidRoom">Room</label>
+          <select id="bidRoom" required>
+            <option value="">Select room</option>
+            <option value="master">Master Bedroom</option>
+            <option value="second">Second Room</option>
+            <option value="third">Third Room</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bidAmount">Amount (₹)</label>
+          <input type="number" id="bidAmount" min="1" max="47000" placeholder="e.g. 18000" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Bid</button>
+        <div class="form-error" id="formError"></div>
+        <div class="form-success" id="formSuccess"></div>
+      </form>
+    </div>
+
+    <!-- Controls Row -->
+    <div class="controls-row">
+      <label class="toggle-label">
+        <input type="checkbox" id="toggleOneRoom" />
+        One room per person (prevent multi-room wins)
+      </label>
+      <div style="flex:1"></div>
+      <button class="btn btn-danger" id="resetBtn">🗑️ Reset All Bids</button>
+    </div>
+
+    <!-- Final Summary -->
+    <div class="summary-wrapper">
+      <div class="section-title"><span class="icon">🏆</span> Final Allocation</div>
+      <div class="summary-grid" id="summaryGrid">
+        <!-- Populated by JS -->
+      </div>
+      <div class="summary-total" id="summaryTotal"></div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="leaderboard-wrapper">
+      <div class="section-title"><span class="icon">📊</span> Leaderboard</div>
+      <ul class="leaderboard-list" id="leaderboard"></ul>
+    </div>
+
+    <!-- Bid History -->
+    <div class="history-wrapper">
+      <div class="section-title"><span class="icon">📝</span> Bid History</div>
+      <div id="historyContent"></div>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Footer -->
+  <div class="footer">Room Bidding App &middot; Built with ❤️ &middot; Real-time sync via Firebase</div>
+
+  <!-- ===== Firebase SDK (v9 compat) ===== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+  <!-- ===== JavaScript ===== -->
+  <script>
+    /* =================================================================
+       ROOM BIDDING APP — Pure Vanilla JS + Firebase Realtime Database
+       Bids sync in real-time across all devices.
+       ================================================================= */
+
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // 🔥 FIREBASE CONFIG — Replace with YOUR project's config values!
+    //    See README.md for step-by-step setup instructions.
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    const firebaseConfig = {
+      apiKey:            "AIzaSyBEJADUOCjfq7T80JR-bMbykck_8Xmvesg",
+      authDomain:        "room-bidding.firebaseapp.com",
+      databaseURL:       "https://room-bidding-default-rtdb.firebaseio.com",
+      projectId:         "room-bidding",
+      storageBucket:     "room-bidding.firebasestorage.app",
+      messagingSenderId: "748387403681",
+      appId:             "1:748387403681:web:538bed21454856f4d6ade0"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const bidsRef = db.ref('bids');
+
+    // ───────────────── Config ─────────────────
+    const TOTAL_RENT = 47000;
+    const TOGGLE_KEY = 'oneRoomPerPerson';
+
+    const ROOMS = [
+      {
+        id: 'master',
+        name: 'Master Bedroom',
+        icon: '🛏️',
+        features: ['Largest room', 'Attached toilet']
+      },
+      {
+        id: 'second',
+        name: 'Second Room',
+        icon: '🌇',
+        features: ['Medium size', 'Attached balcony']
+      },
+      {
+        id: 'third',
+        name: 'Third Room',
+        icon: '🚪',
+        features: ['Smallest', 'No special features']
+      }
+    ];
+
+    const PEOPLE = ['Sagar', 'Varchus', 'Abhinav'];
+
+    // ───────────────── In-Memory State ─────────────────
+    // Kept in sync with Firebase via onValue listener
+    let currentBids = [];
+
+    // ───────────────── Firebase Helpers ─────────────────
+
+    /**
+     * Push a new bid to Firebase.
+     * The onValue listener will pick up the change and re-render.
+     */
+    function saveBid(bid) {
+      return bidsRef.push(bid);
+    }
+
+    /**
+     * Delete ALL bids from Firebase.
+     */
+    function clearAllBids() {
+      return bidsRef.remove();
+    }
+
+    /**
+     * Convert Firebase snapshot to an array of bid objects.
+     */
+    function snapshotToArray(snapshot) {
+      const bids = [];
+      snapshot.forEach(child => {
+        bids.push({ id: child.key, ...child.val() });
+      });
+      return bids;
+    }
+
+    // ───────────────── Local Toggle ─────────────────
+
+    function loadToggle() {
+      return localStorage.getItem(TOGGLE_KEY) === 'true';
+    }
+
+    function saveToggle(val) {
+      localStorage.setItem(TOGGLE_KEY, String(val));
+    }
+
+    // ───────────────── Business Logic ─────────────────
+
+    /**
+     * Compute the highest bid per room.
+     * Returns: { roomId: { name, amount, bidId } | null }
+     */
+    function getHighestBids(bids) {
+      const highest = {};
+      ROOMS.forEach(r => { highest[r.id] = null; });
+
+      bids.forEach(b => {
+        const current = highest[b.room];
+        if (!current || b.amount > current.amount) {
+          highest[b.room] = { name: b.name, amount: b.amount, bidId: b.id };
+        }
+      });
+      return highest;
+    }
+
+    /**
+     * Check one-room-per-person constraint.
+     * Returns an error string or null if valid.
+     */
+    function checkOneRoomConstraint(bids, newBid) {
+      const simulated = [...bids, newBid];
+      const highest = getHighestBids(simulated);
+
+      const wins = {};
+      Object.values(highest).forEach(h => {
+        if (h) {
+          wins[h.name] = (wins[h.name] || 0) + 1;
+        }
+      });
+
+      if ((wins[newBid.name] || 0) > 1) {
+        return `${newBid.name} would be winning more than one room with this bid. Increase your bid on one specific room, or lower the other.`;
+      }
+      return null;
+    }
+
+    // ───────────────── Rendering ─────────────────
+
+    function formatCurrency(n) {
+      return '₹' + Number(n).toLocaleString('en-IN');
+    }
+
+    function renderRoomCards(bids) {
+      const highest = getHighestBids(bids);
+      const grid = document.getElementById('roomsGrid');
+
+      grid.innerHTML = ROOMS.map(room => {
+        const h = highest[room.id];
+        const isWinner = !!h;
+        return `
+          <div class="room-card ${isWinner ? 'winner' : ''}">
+            <div class="winner-badge">★ Highest</div>
+            <div class="room-icon">${room.icon}</div>
+            <div class="room-name">${room.name}</div>
+            <div class="room-features">
+              ${room.features.map(f => `<span class="feature-tag">${f}</span>`).join('')}
+            </div>
+            <div class="bid-info">
+              <div class="bid-label">Highest Bid</div>
+              ${h
+                ? `<div class="bid-amount">${formatCurrency(h.amount)}</div>
+                   <div class="bid-bidder">by ${h.name}</div>`
+                : `<div class="no-bids">No bids yet</div>`
+              }
+            </div>
+            <div class="quick-raise">
+              <div class="qr-label">Quick raise</div>
+              ${[100, 200, 500, 1000].map(inc => {
+                const base = h ? h.amount : 0;
+                const newAmt = base + inc;
+                return `<button type="button" class="quick-raise-btn" data-room="${room.id}" data-amount="${newAmt}" ${newAmt > TOTAL_RENT ? 'disabled' : ''}>+${formatCurrency(inc)}</button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderSummary(bids) {
+      const highest = getHighestBids(bids);
+      const grid = document.getElementById('summaryGrid');
+      const totalEl = document.getElementById('summaryTotal');
+
+      grid.innerHTML = ROOMS.map(room => {
+        const h = highest[room.id];
+        return `
+          <div class="summary-item">
+            <div class="s-room">${room.icon} ${room.name}</div>
+            ${h
+              ? `<div class="s-winner">${h.name}</div>
+                 <div class="s-amount">${formatCurrency(h.amount)}</div>`
+              : `<div class="s-none">No bids yet</div>`
+            }
+          </div>`;
+      }).join('');
+
+      const winners = Object.values(highest).filter(Boolean);
+      const total = winners.reduce((sum, w) => sum + w.amount, 0);
+
+      if (winners.length === 0) {
+        totalEl.className = 'summary-total empty';
+        totalEl.textContent = 'No bids placed yet.';
+      } else if (total === TOTAL_RENT) {
+        totalEl.className = 'summary-total match';
+        totalEl.textContent = `✅ Total: ${formatCurrency(total)} — Matches rent perfectly!`;
+      } else {
+        const diff = total - TOTAL_RENT;
+        const diffStr = diff > 0 ? `+${formatCurrency(diff)}` : `-${formatCurrency(Math.abs(diff))}`;
+        totalEl.className = 'summary-total mismatch';
+        totalEl.textContent = `⚠️ Total: ${formatCurrency(total)} (${diffStr} from ₹47,000 target)`;
+      }
+    }
+
+    function renderHistory(bids) {
+      const container = document.getElementById('historyContent');
+      if (bids.length === 0) {
+        container.innerHTML = '<div class="history-empty">No bids placed yet. Be the first!</div>';
+        return;
+      }
+
+      const highest = getHighestBids(bids);
+      const highestIds = new Set(
+        Object.values(highest).filter(Boolean).map(h => h.bidId)
+      );
+
+      const sorted = [...bids].sort((a, b) => b.timestamp - a.timestamp);
+      const roomName = (id) => ROOMS.find(r => r.id === id)?.name || id;
+
+      container.innerHTML = `
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Person</th>
+              <th>Room</th>
+              <th>Amount</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sorted.map((b, i) => {
+              const isHighest = highestIds.has(b.id);
+              const time = new Date(b.timestamp).toLocaleString('en-IN', {
+                hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short'
+              });
+              return `
+                <tr class="${isHighest ? 'highest-row' : ''}">
+                  <td>${sorted.length - i}</td>
+                  <td>${b.name}</td>
+                  <td>${roomName(b.room)}</td>
+                  <td class="amount-col">${formatCurrency(b.amount)}</td>
+                  <td>${time}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderLeaderboard(bids) {
+      const ul = document.getElementById('leaderboard');
+      const highest = getHighestBids(bids);
+
+      const personWins = {};
+      PEOPLE.forEach(p => { personWins[p] = []; });
+      ROOMS.forEach(room => {
+        const h = highest[room.id];
+        if (h) {
+          personWins[h.name].push({ room: room.name, amount: h.amount });
+        }
+      });
+
+      const entries = PEOPLE.map(p => ({
+        name: p,
+        wins: personWins[p],
+        total: personWins[p].reduce((s, w) => s + w.amount, 0)
+      })).sort((a, b) => b.total - a.total);
+
+      const medals = ['🥇', '🥈', '🥉'];
+
+      ul.innerHTML = entries.map((e, i) => `
+        <li>
+          <span>
+            <span style="font-size:1.2rem">${medals[i] || ''}</span>
+            <span class="lb-name">${e.name}</span>
+            <span class="lb-rooms">${e.wins.length ? '— ' + e.wins.map(w => w.room).join(', ') : '— no winning bids'}</span>
+          </span>
+          <span class="lb-total">${e.total > 0 ? formatCurrency(e.total) : '—'}</span>
+        </li>
+      `).join('');
+    }
+
+    /** Master render — uses in-memory bids (kept in sync by Firebase listener) */
+    function renderUI() {
+      renderRoomCards(currentBids);
+      renderSummary(currentBids);
+      renderHistory(currentBids);
+      renderLeaderboard(currentBids);
+    }
+
+    // ───────────────── Connection Status ─────────────────
+
+    function updateConnectionStatus(connected) {
+      let el = document.getElementById('connStatus');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'connStatus';
+        el.style.cssText = 'position:fixed;top:0;left:0;right:0;text-align:center;font-size:.78rem;font-weight:700;padding:.3rem;z-index:300;transition:opacity .3s;';
+        document.body.appendChild(el);
+      }
+      if (connected) {
+        el.style.background = '#d1fae5';
+        el.style.color = '#065f46';
+        el.textContent = '🟢 Connected — bids sync in real-time';
+        setTimeout(() => { el.style.opacity = '0'; }, 2500);
+      } else {
+        el.style.opacity = '1';
+        el.style.background = '#fee2e2';
+        el.style.color = '#991b1b';
+        el.textContent = '🔴 Disconnected — waiting for connection…';
+      }
+    }
+
+    // ───────────────── Toast ─────────────────
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // ───────────────── Event Handlers ─────────────────
+
+    /** Handle form submission */
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      const nameEl   = document.getElementById('bidName');
+      const roomEl   = document.getElementById('bidRoom');
+      const amountEl = document.getElementById('bidAmount');
+      const errEl    = document.getElementById('formError');
+      const successEl = document.getElementById('formSuccess');
+
+      errEl.classList.remove('show');
+      successEl.classList.remove('show');
+
+      const name   = nameEl.value.trim();
+      const room   = roomEl.value.trim();
+      const amount = parseInt(amountEl.value, 10);
+
+      // ── Validation ──
+      if (!name) {
+        errEl.textContent = 'Please select a roommate.';
+        errEl.classList.add('show');
+        return;
+      }
+      if (!room) {
+        errEl.textContent = 'Please select a room.';
+        errEl.classList.add('show');
+        return;
+      }
+      if (!amountEl.value || isNaN(amount) || amount <= 0) {
+        errEl.textContent = 'Please enter a valid bid amount (> ₹0).';
+        errEl.classList.add('show');
+        return;
+      }
+      if (amount > TOTAL_RENT) {
+        errEl.textContent = `Bid cannot exceed total rent of ${formatCurrency(TOTAL_RENT)}.`;
+        errEl.classList.add('show');
+        return;
+      }
+
+      const newBid = {
+        name,
+        room,
+        amount,
+        timestamp: Date.now()
+      };
+
+      // ── One-room-per-person check ──
+      const oneRoomToggle = document.getElementById('toggleOneRoom').checked;
+      if (oneRoomToggle) {
+        const constraintErr = checkOneRoomConstraint(currentBids, newBid);
+        if (constraintErr) {
+          errEl.textContent = constraintErr;
+          errEl.classList.add('show');
+          return;
+        }
+      }
+
+      // ── Save to Firebase (listener will auto-render) ──
+      saveBid(newBid);
+
+      const roomLabel = ROOMS.find(r => r.id === room)?.name || room;
+      successEl.textContent = `✅ ${name} bid ${formatCurrency(amount)} for ${roomLabel}`;
+      successEl.classList.add('show');
+      setTimeout(() => successEl.classList.remove('show'), 3000);
+
+      showToast(`Bid placed by ${name}!`);
+      amountEl.value = '';
+    }
+
+    /** Handle quick-raise button clicks on room cards */
+    function handleQuickRaise(e) {
+      const btn = e.target.closest('.quick-raise-btn');
+      if (!btn || btn.disabled) return;
+
+      const roomId = btn.dataset.room;
+      const amount = parseInt(btn.dataset.amount, 10);
+      const nameEl = document.getElementById('bidName');
+      const name   = nameEl.value.trim();
+
+      if (!name) {
+        showToast('⚠️ Select your name in the form first!');
+        nameEl.focus();
+        return;
+      }
+
+      const newBid = {
+        name,
+        room: roomId,
+        amount,
+        timestamp: Date.now()
+      };
+
+      // One-room-per-person check
+      const oneRoomToggle = document.getElementById('toggleOneRoom').checked;
+      if (oneRoomToggle) {
+        const constraintErr = checkOneRoomConstraint(currentBids, newBid);
+        if (constraintErr) {
+          showToast('⚠️ ' + constraintErr);
+          return;
+        }
+      }
+
+      saveBid(newBid);
+
+      const roomLabel = ROOMS.find(r => r.id === roomId)?.name || roomId;
+      showToast(`${name} bid ${formatCurrency(amount)} for ${roomLabel}`);
+    }
+
+    /** Reset all bids */
+    function handleReset() {
+      if (!confirm('Are you sure you want to reset ALL bids? This cannot be undone.')) return;
+      clearAllBids();
+      showToast('All bids have been reset.');
+    }
+
+    /** Toggle saved state */
+    function handleToggle(e) {
+      saveToggle(e.target.checked);
+    }
+
+    // ───────────────── Init ─────────────────
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Restore toggle state
+      const toggle = document.getElementById('toggleOneRoom');
+      toggle.checked = loadToggle();
+
+      // Bind events
+      document.getElementById('bidForm').addEventListener('submit', handleSubmit);
+      document.getElementById('resetBtn').addEventListener('click', handleReset);
+      toggle.addEventListener('change', handleToggle);
+      document.getElementById('roomsGrid').addEventListener('click', handleQuickRaise);
+
+      // ── Firebase real-time listener ──
+      // This fires immediately with current data, and again whenever ANY device writes
+      bidsRef.on('value', (snapshot) => {
+        currentBids = snapshotToArray(snapshot);
+        renderUI();
+      });
+
+      // ── Connection status indicator ──
+      const connRef = db.ref('.info/connected');
+      connRef.on('value', (snap) => {
+        updateConnectionStatus(snap.val() === true);
+      });
+    });
+  </script>
+
+</body>
+</html>
